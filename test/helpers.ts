@@ -45,3 +45,12 @@ export async function newParticipant(app: FastifyInstance) {
   const email = `p-${randomUUID()}@catraca.test`;
   return sessionOf(await post(app, "/signup", { name: "Pessoa", email, password: "s3nha" }));
 }
+
+export const eventForm = (over: Record<string, string> = {}) => ({
+  name: "Evento de teste",
+  startsAt: `${new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)}T20:00`,
+  venue: "Porão",
+  capacity: "2",
+  price: "100,00",
+  ...over,
+});
