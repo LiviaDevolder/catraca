@@ -50,7 +50,11 @@ Cada pasta de feature tem `spec.md`, `plan.md`, `contract.md` e `reports/`.
 
 ### PRs da wave paralela
 
-(a preencher quando a wave 4 for integrada)
+| Feature | PR |
+|---|---|
+| F04 — API de parceiros | https://github.com/LiviaDevolder/catraca/pull/1 |
+| F05 — Check-in e painel | https://github.com/LiviaDevolder/catraca/pull/2 |
+| F06 — Cancelamento | https://github.com/LiviaDevolder/catraca/pull/3 |
 
 ## Decisões
 
