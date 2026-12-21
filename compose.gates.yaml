@@ -14,4 +14,5 @@ services:
     environment:
       DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
       GATEWAY_DELAY_SCALE: "0.02"
+      PARTNER_API_KEY: catraca-partner-key
     depends_on: { db: { condition: service_healthy } }
