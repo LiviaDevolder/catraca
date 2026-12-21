@@ -3,6 +3,8 @@ import { pool } from "../db.ts";
 import { findOwnedEvent } from "../events.ts";
 import { html, page } from "../html.ts";
 import type { EventRow, Module } from "../module.ts";
+import { formatPrice } from "../money.ts";
+import { availableSeats } from "../sales.ts";
 
 const INVALID = "Ingresso inválido para este evento";
 
@@ -34,7 +36,28 @@ const checkInForm = (event: EventRow) => html`<h2>Check-in</h2>
 <label>Código do ingresso <input name="code" autocomplete="off" required></label>
 <button>Fazer check-in</button></form>`;
 
-const section = async (event: EventRow) => checkInForm(event);
+/** Números do painel (R12), todos da mesma consulta para serem coerentes entre si. */
+async function panel(event: EventRow) {
+  const { rows } = await pool.query(
+    `SELECT count(*) FILTER (WHERE status = 'confirmed')::int AS confirmed,
+            count(*) FILTER (WHERE status = 'pending')::int AS pending,
+            count(checked_in_at)::int AS checkins,
+            coalesce(sum(price_cents) FILTER (WHERE status = 'confirmed'), 0)::int AS revenue,
+            count(*) FILTER (WHERE status = 'refunded')::int AS refunded
+       FROM tickets WHERE event_id = $1`,
+    [event.id],
+  );
+  const n = rows[0];
+  return html`<h2>Painel</h2><dl>
+<dt>Confirmados</dt><dd>${n.confirmed}</dd>
+<dt>Pendentes</dt><dd>${n.pending}</dd>
+<dt>Check-ins</dt><dd>${n.checkins}</dd>
+<dt>Vagas disponíveis</dt><dd>${availableSeats(event, n.confirmed + n.pending)}</dd>
+<dt>Receita</dt><dd>${formatPrice(n.revenue)}</dd>
+<dt>Estornados</dt><dd>${n.refunded}</dd></dl>`;
+}
+
+const section = async (event: EventRow) => html`${checkInForm(event)}${await panel(event)}`;
 
 export const door: Module = {
   manageSection: section,
