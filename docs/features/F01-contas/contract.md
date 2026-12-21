@@ -4,7 +4,7 @@ Credenciais da seed: ver `AGENTS.md`/`README.md` (`org.a@catraca.test`, `org.b@c
 
 | Item | Verificação | Esperado |
 |---|---|---|
-| C01 | `./scripts/up.sh` em clone limpo; `curl -i $WEB/` | termina com sucesso; 200 |
+| C01 | `./scripts/up.sh` em clone limpo; `curl -i $WEB/health` e `$WEB/login` | termina com sucesso; 200 nas duas |
 | C02 | entrar (POST `/login`, campos `email`,`password`) com as 3 contas da seed | 303 e cookie de sessão nas três |
 | C03 | `./scripts/down.sh`; `curl $WEB/`; `docker ps` | conexão recusada; nenhum container `catraca` |
 | C04 | subir de novo; repetir C02; contar usuários no banco | sobe sem erro; exatamente 3 usuários da seed, sem duplicata |
