@@ -24,6 +24,12 @@ export async function cancelEvent(eventId: string): Promise<boolean> {
 }
 
 export const cancel: Module = {
+  async manageSection(event) {
+    if (!isSellable(event)) return html``;
+    return html`<h2>Cancelar evento</h2>
+<p>Estorna os ingressos confirmados, cancela os pendentes e não pode ser desfeito.</p>
+<form method="post" action="/organizer/events/${event.id}/cancel"><button>Cancelar evento</button></form>`;
+  },
   routes(app) {
     app.post<{ Params: { id: string } }>("/organizer/events/:id/cancel", async (req, reply) => {
       const user = requireRole(req, reply, "organizer");
