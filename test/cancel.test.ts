@@ -51,7 +51,8 @@ test("cancelamento é irreversível: não edita, não publica nem cancela de nov
   const before = await findEvent(id);
   const manage = (await get(ctx.app, path, session)).body;
   assert.match(manage, /cancelado/);
-  assert.doesNotMatch(manage, /<form method="post" action="\/organizer/);
+  // O campo de check-in pode continuar (R10); edição, publicação e cancelamento não.
+  for (const action of [path, `${path}/publish`, `${path}/cancel`]) assert.ok(!manage.includes(`action="${action}"`));
   assert.equal((await post(ctx.app, path, eventForm({ name }), session)).statusCode, 422);
   assert.equal((await post(ctx.app, `${path}/publish`, {}, session)).statusCode, 422);
   assert.equal((await post(ctx.app, `${path}/cancel`, {}, session)).statusCode, 422);
