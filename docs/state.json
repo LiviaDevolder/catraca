@@ -14,15 +14,15 @@
     },
     "F04": {
       "status": "concluída",
-      "report": "docs/features/F04-api-parceiros/reports/001.md"
+      "report": "docs/features/F04-api-parceiros/reports/002.md"
     },
     "F05": {
       "status": "concluída",
-      "report": "docs/features/F05-checkin-painel/reports/001.md"
+      "report": "docs/features/F05-checkin-painel/reports/002.md"
     },
     "F06": {
       "status": "concluída",
-      "report": "docs/features/F06-cancelamento/reports/001.md"
+      "report": "docs/features/F06-cancelamento/reports/002.md"
     }
   }
 }
