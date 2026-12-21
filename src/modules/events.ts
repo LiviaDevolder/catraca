@@ -6,6 +6,7 @@ import { findEvent, findOwnedEvent, isSellable, listSellable } from "../events.t
 import { errorBox, type Html, html, page } from "../html.ts";
 import type { EventRow, Module } from "../module.ts";
 import { formatPrice, parsePrice } from "../money.ts";
+import { availableSeats, occupiedSeats } from "../sales.ts";
 
 type Values = { name: string; startsAt: string; venue: string; capacity: string; price: string };
 type Input = { name: string; startsAt: Date; venue: string; capacity: number; priceCents: number };
@@ -118,7 +119,15 @@ ${extra}`,
       app.get<{ Params: { id: string } }>("/events/:id", async (req, reply) => {
         const event = await findEvent(req.params.id);
         if (!event || !isSellable(event)) return notFound(reply);
-        return page(reply, event.name, details(event));
+        const soldOut = availableSeats(event, await occupiedSeats(event.id)) < 1;
+        const buy = soldOut
+          ? html`<p><strong>Ingressos esgotados</strong></p>`
+          : req.user?.role === "participant"
+            ? html`<form method="post" action="/events/${event.id}/purchase">
+<label>Número do cartão <input name="cardNumber" inputmode="numeric" maxlength="16" required></label>
+<button>Comprar ingresso</button></form>`
+            : !req.user && html`<p><a href="/login">Entre</a> para comprar.</p>`;
+        return page(reply, event.name, html`${details(event)}${buy}`);
       });
 
       app.get("/organizer", async (req, reply) => {
@@ -154,6 +163,8 @@ ${extra}`,
         const error = await tx(async (db) => {
           const { rows } = await db.query<EventRow>("SELECT * FROM events WHERE id = $1 FOR UPDATE", [event.id]);
           if (rows[0].cancelled_at) return "Evento cancelado não pode ser editado.";
+          const occupied = await occupiedSeats(event.id, db);
+          if (input.capacity < occupied) return `A lotação não pode ficar menor que as ${occupied} vagas ocupadas.`;
           await db.query("UPDATE events SET name=$2, starts_at=$3, venue=$4, capacity=$5, price_cents=$6 WHERE id=$1", [
             event.id,
             input.name,

@@ -54,3 +54,12 @@ export const eventForm = (over: Record<string, string> = {}) => ({
   price: "100,00",
   ...over,
 });
+
+/** Cria um evento do organizador A (publicado, salvo publish=false). */
+export async function publishedEvent(app: FastifyInstance, over: Record<string, string> = {}, publish = true) {
+  const session = await login(app, "org.a@catraca.test");
+  const name = `Evento ${randomUUID()}`;
+  const path = (await post(app, "/organizer/events", eventForm({ name, ...over }), session)).headers.location as string;
+  if (publish) await post(app, `${path}/publish`, {}, session);
+  return { id: path.split("/").pop() as string, path, name, session };
+}
