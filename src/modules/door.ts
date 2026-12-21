@@ -42,7 +42,7 @@ async function panel(event: EventRow) {
     `SELECT count(*) FILTER (WHERE status = 'confirmed')::int AS confirmed,
             count(*) FILTER (WHERE status = 'pending')::int AS pending,
             count(checked_in_at)::int AS checkins,
-            coalesce(sum(price_cents) FILTER (WHERE status = 'confirmed'), 0)::int AS revenue,
+            coalesce(sum(price_cents) FILTER (WHERE status = 'confirmed'), 0)::bigint AS revenue,
             count(*) FILTER (WHERE status = 'refunded')::int AS refunded
        FROM tickets WHERE event_id = $1`,
     [event.id],
@@ -53,7 +53,7 @@ async function panel(event: EventRow) {
 <dt>Pendentes</dt><dd>${n.pending}</dd>
 <dt>Check-ins</dt><dd>${n.checkins}</dd>
 <dt>Vagas disponíveis</dt><dd>${availableSeats(event, n.confirmed + n.pending)}</dd>
-<dt>Receita</dt><dd>${formatPrice(n.revenue)}</dd>
+<dt>Receita</dt><dd>${formatPrice(Number(n.revenue))}</dd>
 <dt>Estornados</dt><dd>${n.refunded}</dd></dl>`;
 }
 

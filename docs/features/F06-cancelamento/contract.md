@@ -12,4 +12,4 @@ Pré-requisitos: produto no ar; organizadores A e B; participante. `WEB=http://l
 | C07 | 30 compras simultâneas disparadas junto com o cancelamento | nenhum ingresso fica `pending` ou `confirmed` |
 | C08 | vagas disponíveis calculadas para o evento cancelado (`availableSeats`, teste automatizado) | 0 |
 
-Mapeamento: AC1→C01,C05 · AC2→C02,C03,C07 · AC3→C04,C08 · X-F06-F02→C04,C05,C06 · X-F06-F03→C02,C03
+Mapeamento: AC1→C01,C05 · AC2→C02,C03,C07 · AC3→C04,C08 · X-F06-F01→C06 · X-F06-F02→C04,C05,C06 · X-F06-F03→C02,C03

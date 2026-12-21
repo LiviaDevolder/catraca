@@ -20,3 +20,11 @@ test("byte nulo em id ou formulário não vira erro 500", async () => {
   assert.equal((await get(ctx.app, "/organizer/events/%00", a)).statusCode, 404);
   assert.equal((await post(ctx.app, "/login", { email: "a\0@b.co", password: "x" })).statusCode, 401);
 });
+
+test("id muito longo segue o contrato: 401 sem chave, 404 com chave", async () => {
+  process.env.PARTNER_API_KEY = "k";
+  const url = `/api/partner/tickets/${"a".repeat(500)}`;
+  assert.equal((await ctx.app.inject({ method: "GET", url })).statusCode, 401);
+  const found = await ctx.app.inject({ method: "GET", url, headers: { "x-api-key": "k" } });
+  assert.deepEqual([found.statusCode, found.json()], [404, { error: "ticket_not_found" }]);
+});

@@ -60,7 +60,7 @@ Cross-feature:
 
 ### F04 — API de parceiros
 **Provê:** as três rotas do contrato fixo.
-**Consome:** F02 (regra de evento à venda), F03 (função de compra, vagas, ingresso).
+**Consome:** F01 (ambiente, esquema, registro de módulos), F02 (regra de evento à venda), F03 (função de compra, vagas, ingresso).
 
 Critérios de aceite:
 - F04-AC1: as três rotas exigem `X-Api-Key` válida; senão 401 `{"error":"unauthorized"}`.
@@ -70,24 +70,26 @@ Critérios de aceite:
 - F04-AC5: em evento de lotação 5, 30 compras simultâneas resultam em exatamente 5×202 e 25×409 (R07).
 
 Cross-feature:
+- X-F04-F01: no ambiente subido pela F01, sem passo extra, a API aceita a chave documentada e as suas compras são gravadas no esquema da F01.
 - X-F04-F02: evento publicado pela gestão aparece na listagem com o preço e a lotação dele; evento com cancelamento registrado sai da listagem e a compra responde 404 (R02, R11).
 - X-F04-F03: compra pela API ocupa vaga para a vitrine (esgota) e é resolvida pelo mesmo gateway; compra pela vitrine aparece na consulta da API (R05, R07, R08).
 
 ### F05 — Check-in e painel
 **Provê:** check-in por código na página de gestão; painel do evento.
-**Consome:** F02 (página de gestão e dono), F03 (ingressos, status, preço pago, vagas).
+**Consome:** F01 (sessão, papéis, guarda de rota), F02 (página de gestão e dono), F03 (ingressos, status, preço pago, vagas).
 
 Critérios de aceite:
 - F05-AC1: a primeira situação verdadeira define a mensagem: "Ingresso inválido para este evento" (código inexistente ou de outro evento), "Evento cancelado", "Ingresso não confirmado", "Ingresso já utilizado", "Entrada liberada" (R10).
 - F05-AC2: o painel mostra Confirmados (inclui com check-in), Pendentes, Check-ins, Vagas disponíveis, Receita (soma do preço pago pelos confirmados) e Estornados (R12).
 
 Cross-feature:
+- X-F05-F01: a sessão e os papéis da F01 barram participante e visitante no painel e no check-in (R13).
 - X-F05-F02: check-in e painel aparecem na página de gestão só para o dono do evento (R04, R13).
 - X-F05-F03: compras feitas pela função de venda (vitrine ou canal de parceiro) contam no painel com o preço de cada compra, e o código exibido em "Meus ingressos" libera a entrada (R10, R12).
 
 ### F06 — Cancelamento
 **Provê:** cancelamento de evento com estorno e cancelamento dos ingressos.
-**Consome:** F02 (evento, página de gestão, dono), F03 (ingressos, gateway).
+**Consome:** F01 (sessão, papéis, guarda de rota), F02 (evento, página de gestão, dono), F03 (ingressos, gateway).
 
 Critérios de aceite:
 - F06-AC1: o dono cancela um evento publicado; rascunho não é cancelável; é irreversível (não edita, não republica) (R11).
@@ -95,6 +97,7 @@ Critérios de aceite:
 - F06-AC3: o evento cancelado sai da vitrine, não vende mais e tem zero vagas disponíveis (R05, R11).
 
 Cross-feature:
+- X-F06-F01: a sessão e os papéis da F01 barram participante e visitante no cancelamento (R13).
 - X-F06-F02: o cancelamento pela página de gestão tira o evento da vitrine e trava a edição; outro organizador não consegue cancelar (R11, R13).
 - X-F06-F03: ingressos confirmados e pendentes criados pela venda mudam para estornado/cancelado em "Meus ingressos" e permanecem assim depois do prazo do gateway (R11).
 
@@ -104,6 +107,9 @@ Cross-feature:
 graph LR
   F01 --> F02
   F01 --> F03
+  F01 --> F04
+  F01 --> F05
+  F01 --> F06
   F02 --> F03
   F02 --> F04
   F03 --> F04
@@ -118,10 +124,13 @@ graph LR
 | F02 ← F01 | X-F02-F01 | F02 |
 | F03 ← F02 | X-F03-F02 | F03 |
 | F03 ← F01 | X-F03-F01 | F03 |
+| F04 ← F01 | X-F04-F01 | F04 |
 | F04 ← F02 | X-F04-F02 | F04 |
 | F04 ← F03 | X-F04-F03 | F04 |
+| F05 ← F01 | X-F05-F01 | F05 |
 | F05 ← F02 | X-F05-F02 | F05 |
 | F05 ← F03 | X-F05-F03 | F05 |
+| F06 ← F01 | X-F06-F01 | F06 |
 | F06 ← F02 | X-F06-F02 | F06 |
 | F06 ← F03 | X-F06-F03 | F06 |
 

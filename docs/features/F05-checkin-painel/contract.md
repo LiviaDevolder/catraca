@@ -14,5 +14,6 @@ Pré-requisitos: produto no ar; organizadores A e B; participante. Ingressos cri
 | C09 | 10 check-ins simultâneos do mesmo código | exatamente 1 "Entrada liberada" |
 | C10 | código lido em `/tickets` do participante usado no check-in | "Entrada liberada" |
 | C11 | `./scripts/gates.sh`, com teste que vende pelo canal `partner` e confere o painel | passa |
+| C12 | 3 ingressos confirmados a R$ 9.999.999,00 no mesmo evento; abrir a gestão e fazer um check-in | 200; Receita R$ 29.999.997,00; "Entrada liberada" |
 
-Mapeamento: AC1→C01,C02,C03,C04,C09 · AC2→C05,C06,C07 · X-F05-F02→C08 · X-F05-F03→C05,C10,C11
+Mapeamento: AC1→C01,C02,C03,C04,C09 · AC2→C05,C06,C07,C12 · X-F05-F01→C08 · X-F05-F02→C08 · X-F05-F03→C05,C10,C11

@@ -129,3 +129,14 @@ test("só o dono vê o painel e faz check-in (R04, R13)", async () => {
   const { rows } = await pool.query("SELECT checked_in_at FROM tickets WHERE id = $1", [ticket.id]);
   assert.equal(rows[0].checked_in_at, null);
 });
+
+test("receita acima de R$ 21,4 milhões não estoura o painel", async () => {
+  const { id, path, session } = await publishedEvent(ctx.app, { capacity: "3", price: "9999999,00" });
+  for (let i = 0; i < 3; i++) {
+    await purchase({ eventId: id, cardNumber: "4000000000000001", channel: "partner", buyerEmail: "x@example.com" });
+  }
+  await pool.query("UPDATE tickets SET status = 'confirmed' WHERE event_id = $1", [id]);
+  const response = await get(ctx.app, path, session);
+  assert.equal(response.statusCode, 200);
+  assert.ok(response.body.includes("R$ 29.999.997,00"));
+});

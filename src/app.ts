@@ -13,7 +13,11 @@ function replaceNullBytes(data: unknown) {
 }
 
 export function buildApp() {
-  const app = Fastify({ logger: false });
+  const app = Fastify({
+    logger: false,
+    // Id longo é só um id inexistente: sem 414 antes da autenticação da API.
+    routerOptions: { maxParamLength: 16_384 },
+  });
   app.register(cookie);
   app.register(formbody);
   // O PostgreSQL não aceita byte nulo em texto: vira U+FFFD, e um id assim é só um id inexistente.

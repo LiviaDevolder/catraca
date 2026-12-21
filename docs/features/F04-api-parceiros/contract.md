@@ -14,4 +14,4 @@ Pré-requisitos: produto no ar; `API=http://localhost:3400`, `KEY=catraca-partne
 | C09 | compra pela API até esgotar; abrir o detalhe na vitrine; esperar o gateway com `...0001` e `...0004` | "Ingressos esgotados"; `confirmed` em ≤5 s; `declined` ≤40 s liberando vaga |
 | C10 | registrar `cancelled_at` em evento listado | some da listagem |
 
-Mapeamento: AC1→C01 · AC2→C02,C10 · AC3→C03,C04,C05,C06 · AC4→C07 · AC5→C08 · X-F04-F02→C02,C05,C10 · X-F04-F03→C07,C09
+Mapeamento: AC1→C01 · AC2→C02,C10 · AC3→C03,C04,C05,C06 · AC4→C07 · AC5→C08 · X-F04-F01→C01,C03 · X-F04-F02→C02,C05,C10 · X-F04-F03→C07,C09
